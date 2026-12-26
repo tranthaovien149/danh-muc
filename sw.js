@@ -1,5 +1,5 @@
 /* Chỉ lưu khung trang để mở nhanh. Không lưu số liệu (yêu cầu POST tới API không đi qua bộ đệm). */
-const CACHE = 'danhmuc-v1';
+const CACHE = 'danhmuc-v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))));
