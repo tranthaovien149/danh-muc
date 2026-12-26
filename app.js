@@ -62,12 +62,32 @@ function viewNay() {
   const hs = holdings(), giaTri = hs.reduce((s, h) => s + h.giaTri, 0), von = hs.reduce((s, h) => s + h.von, 0);
   const ls = data.lichSu || [], doi = ls.length > 1 ? ls[ls.length - 1].giaTri - ls[ls.length - 2].giaTri : null;
   const chu = canChuY(hs);
-  return `<div class="card"><div class="muted">Giá trị danh mục</div><div class="big">${tr(giaTri)}</div>
+  return `<div class="seg">${NUT.map(([k, l]) => `<button type="button" data-cmd="${k}" ${dangChay ? 'disabled' : ''}>${dangChay === k ? 'Đang chạy…' : l}</button>`).join('')}</div>
+    ${thongBao ? `<div class="card ${thongBao.ok ? '' : 'down'}">${esc(thongBao.msg)}</div>` : ''}
+    <div class="card"><div class="muted">Giá trị danh mục</div><div class="big">${tr(giaTri)}</div>
       <div class="${dau(giaTri - von)}">${tr(giaTri - von)} (${pct(von ? (giaTri - von) / von : 0)}) so với vốn</div>
       ${doi === null ? '' : `<div class="muted">${doi > 0 ? '+' : ''}${tr(doi)} so với ngày ghi trước</div>`}${chart(ls)}</div>
     <h2>Cần chú ý (${chu.length})</h2>
     ${chu.map(c => tapCard(c[0], `<b>${esc(c[0])}</b> <span class="${c[2]}">${esc(c[1])}</span>`)).join('') || '<div class="card muted">Không có mục nào vượt ngưỡng.</div>'}
     <h2>Tổng kết</h2><div class="card">${data.tongQuan.filter(r => r['Màu'] !== undefined).slice(2, 6).map(r => line(r['Chỉ tiêu'], r['Giá trị'], mau(r['Màu']))).join('')}</div>`;
+}
+
+const NUT = [['layGia', 'Lấy giá'], ['lenhMoi', 'Lệnh mới'], ['capNhatApp', 'Làm mới']];
+let dangChay = '', thongBao = null;
+
+async function chayLenh(action) {
+  if (dangChay) return;
+  dangChay = action; thongBao = null; render();
+  try {
+    const { url, key } = cfg();
+    const res = await fetch(url, { method: 'POST', body: JSON.stringify({ key, action }) });
+    thongBao = await res.json();
+  } catch (e) {
+    console.error(e);
+    thongBao = { ok: false, msg: 'Mất kết nối. Lệnh có thể vẫn đang chạy, đợi 1 phút rồi bấm Tải lại.' };
+  }
+  dangChay = ''; render();
+  if (thongBao.ok) load();
 }
 
 function viewDanhMuc() {
@@ -152,8 +172,9 @@ async function load() {
 $('btnReload').addEventListener('click', load);
 $('tabs').addEventListener('click', e => { const t = e.target.dataset.tab; if (t) { tab = t; sym = ''; render(); scrollTo(0, 0); } });
 $('main').addEventListener('click', e => {
-  const b = e.target.closest('[data-sym],[data-sub],#back');
+  const b = e.target.closest('[data-sym],[data-sub],[data-cmd],#back');
   if (!b) return;
+  if (b.dataset.cmd) return chayLenh(b.dataset.cmd);
   if (b.id === 'back') sym = ''; else if (b.dataset.sym) sym = b.dataset.sym; else sub = b.dataset.sub;
   render(); scrollTo(0, 0);
 });

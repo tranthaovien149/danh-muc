@@ -1,5 +1,5 @@
 /* Chỉ lưu khung trang để mở nhanh. Không lưu số liệu (yêu cầu POST tới API không đi qua bộ đệm). */
-const CACHE = 'danhmuc-v3';
+const CACHE = 'danhmuc-v4';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();   // bản mới dùng ngay, không đợi đóng hết trang
