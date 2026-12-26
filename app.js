@@ -157,5 +157,5 @@ $('main').addEventListener('click', e => {
   if (b.id === 'back') sym = ''; else if (b.dataset.sym) sym = b.dataset.sym; else sub = b.dataset.sub;
   render(); scrollTo(0, 0);
 });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
 load();
